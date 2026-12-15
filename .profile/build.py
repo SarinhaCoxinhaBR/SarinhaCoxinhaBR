@@ -68,10 +68,13 @@ PROJECTS = [
               "check, work reports, billing and an A4 sheet ready to sign.",
          stack=["Next.js", "React 19", "TypeScript", "Tailwind CSS 4", "PHP", "Supabase"],
          url="github.com/StephanieHartmann/Cleaning_Service"),
-]
-
-# Smaller projects, shown in one compact row under the big cards.
-ALSO_BUILT = [
+    dict(slug="onlinecourses", title="Online Courses", tags=["REST API", "Team project"],
+         tagline="Courses and lessons over a clean API.",
+         text="A Spring Boot REST API for courses and their lessons, with full create, read, update "
+              "and delete. One course has many lessons: deleting a course removes its lessons by "
+              "cascade, and @JsonIgnore keeps the JSON free of endless loops.",
+         stack=["Java", "Spring Boot", "Spring Data JPA", "H2", "Lombok", "Postman"],
+         url="github.com/StephanieHartmann/onlinecourses"),
     dict(slug="lost-on-the-island", title="Lost on the Island", tags=["Java", "Team project"],
          tagline="A whole island in the terminal.",
          text="A text adventure. You wash up after a storm and explore sea, beach, jungle, cave "
@@ -80,6 +83,8 @@ ALSO_BUILT = [
          stack=["Java", "Maven", "OOP", "Command line"],
          url="github.com/StephanieHartmann/LostOnTheIslandGame"),
 ]
+
+ALSO_BUILT = []  # smaller projects for one compact row each; empty while all projects get a full card
 
 TOOLKIT = [
     ("Languages", [("Java", "M223, M321"), ("JavaScript", "M323"), ("TypeScript", ""),
@@ -134,6 +139,8 @@ class Face:
         self.key = key
 
     def shape(self, text):
+        if not text:
+            return []
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
@@ -416,7 +423,7 @@ def bento(latest_repo, latest_when):
     W, G = 1200, 20
     cw = (W - 2 * G) / 3
     H = 320 + G + 360
-    svg = Svg(W, H, f"About Sarah. From the database to the screen. 5 projects built in 2025 to 2026. Languages: German, "
+    svg = Svg(W, H, f"About Sarah. From the database to the screen. {len(PROJECTS)} projects built in 2025 to 2026. Languages: German, "
                     f"English, Portuguese. Now: distributed systems. Latest push: {latest_repo}, {latest_when}.")
 
     # about (wide)
@@ -438,13 +445,14 @@ def bento(latest_repo, latest_when):
     svg.text(SANS5, "Projects", x + 40, y + 64, 17, T2)
     clip = svg.uid("clip")
     svg.defs.append(f'<clipPath id="{clip}"><rect x="{x + 30:.1f}" y="{y + 92}" width="180" height="150"/></clipPath>')
-    svg.css.append(f".odo{{animation:odo 2.6s {EASE} .6s both}}@keyframes odo{{from{{transform:translateY(900px)}}}}")
-    digits = "".join(svg.tstr(SANS8, str(k), x + 38, y + 226 - (5 - k) * 180, 160, "url(#metal)") for k in range(6))
+    count = len(PROJECTS) + len(ALSO_BUILT)
+    svg.css.append(f".odo{{animation:odo 2.6s {EASE} .6s both}}@keyframes odo{{from{{transform:translateY({count * 180}px)}}}}")
+    digits = "".join(svg.tstr(SANS8, str(k), x + 38, y + 226 - (count - k) * 180, 160, "url(#metal)") for k in range(count + 1))
     svg.add(f'<g clip-path="url(#{clip})"><g class="odo">{digits}</g></g>')
     svg.text(SANS, "built in 2025–2026", x + 40, y + 272, 18, T2)
-    for i in range(5):
-        svg.add(f'<rect class="pop" style="animation-delay:{2.2 + i * .12:.2f}s" x="{x + cw - 64 - (4 - i) * 22:.1f}" '
-                f'y="{y + 54}" width="14" height="14" rx="4" fill="{RED}" fill-opacity="{.35 + i * .15:.2f}"/>')
+    for i in range(count):
+        svg.add(f'<rect class="pop" style="animation-delay:{2.2 + i * .12:.2f}s" x="{x + cw - 64 - (count - 1 - i) * 22:.1f}" '
+                f'y="{y + 54}" width="14" height="14" rx="4" fill="{RED}" fill-opacity="{.3 + i * .14:.2f}"/>')
     svg.add('</g>')
 
     # stack orbit
@@ -733,8 +741,159 @@ def scene_service(svg, sx, sy):
             f'stroke-width="2" stroke-linecap="round" stroke-dasharray="120" style="animation:{sig}"/></g>')
 
 
+def scene_island(svg, sx, sy):
+    T = 16.0
+    svg.add(f'<rect x="{sx + 20}" y="{sy + 20}" width="524" height="424" rx="18" fill="#0C0A0A" stroke="#fff" stroke-opacity=".12"/>'
+            f'<line x1="{sx + 20}" y1="{sy + 58}" x2="{sx + 544}" y2="{sy + 58}" stroke="#fff" stroke-opacity=".08"/>')
+    for i in range(3):
+        svg.add(f'<circle cx="{sx + 44 + i * 18}" cy="{sy + 39}" r="5.5" fill="#fff" fill-opacity=".16"/>')
+    svg.text(MONO, "lost-on-the-island, java", sx + 282, sy + 43.5, 11.5, T3, anchor="middle")
+    term = svg.uid("clip")
+    svg.defs.append(f'<clipPath id="{term}"><rect x="{sx + 24}" y="{sy + 60}" width="516" height="380"/></clipPath>')
+    lines = [
+        ("$ ", "java -jar lost-on-the-island.jar", True),
+        ("", "You are floating in the sea after the storm.", False),
+        ("", "Sharks swim nearby!", False),
+        ("> ", "go north", True),
+        ("", "A calm beach with white sand.", False),
+        ("> ", "take fruit", True),
+        ("", "You picked up: fruit", False),
+        ("> ", "go north", True),
+        ("", "A dense and dark jungle.", False),
+        ("> ", "go west", True),
+        ("", "A dark and scary cave...", False),
+    ]
+    x, y, lead, size = sx + 44, sy + 92, 27, 14
+    cw = MONO.width("a", size)
+    t = 0.6
+    moves = []
+    svg.add(f'<g clip-path="url(#{term})">')
+    for i, (prompt, body, typed) in enumerate(lines):
+        ly = y + i * lead
+        if typed:
+            dur = len(body) * 0.06
+            show = t
+            anim = svg.keyframes(T, [(0, "opacity:0"), (show, "opacity:0"), (show + .05, "opacity:1"),
+                                     (15.2, "opacity:1"), (15.7, "opacity:0"), (T, "opacity:0")])
+            cover_w = len(body) * cw + 4
+            done = show + .3 + dur
+            cover = svg.keyframes(T, [(0, "transform:translateX(0);opacity:1"), (show + .3, "transform:translateX(0);opacity:1"),
+                                      (done, f"transform:translateX({cover_w:.1f}px);opacity:1"),
+                                      (done + .02, f"transform:translateX({cover_w:.1f}px);opacity:0"),
+                                      (T, f"transform:translateX({cover_w:.1f}px);opacity:0")], f"steps({len(body)})")
+            pc = RED_SOFT if prompt.startswith(">") else T3
+            svg.add(f'<g style="animation:{anim}">' + svg.tstr(MONO5, prompt, x, ly, size, pc)
+                    + svg.tstr(MONO5, body, x + len(prompt) * cw, ly, size, T1)
+                    + f'<rect x="{x + len(prompt) * cw - 1:.1f}" y="{ly - 16}" width="{cover_w + 2:.1f}" height="22" fill="#0C0A0A" '
+                      f'style="animation:{cover}"/></g>')
+            t = done + .45
+            if body.startswith("go"):
+                moves.append(t)
+        else:
+            anim = svg.keyframes(T, [(0, "opacity:0"), (t, "opacity:0"), (t + .25, "opacity:1"),
+                                     (15.2, "opacity:1"), (15.7, "opacity:0"), (T, "opacity:0")])
+            color = RED_SOFT if "Sharks" in body else T2
+            svg.add(f'<g style="animation:{anim}">' + svg.tstr(MONO, prompt + body, x, ly, size, color) + '</g>')
+            t += .35
+            if i in (2, 4, 6, 8):
+                t += .5
+    svg.add('</g>')
+    cy = y + len(lines) * lead
+    blink = svg.keyframes(1.0, [(0, "opacity:1"), (.5, "opacity:0"), (1.0, "opacity:1")], "steps(1)")
+    svg.add(svg.tstr(MONO5, ">", x, cy, size, RED_SOFT)
+            + f'<rect x="{x + 2 * cw:.1f}" y="{cy - 14}" width="{cw:.1f}" height="18" fill="{T1}" style="animation:{blink}"/>')
+
+    mx, my, mw, mh = sx + 362, sy + 300, 168, 128
+    svg.add(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" rx="16" fill="#151011" stroke="#fff" stroke-opacity=".14"/>')
+    svg.text(SANS5, "Map", mx + 14, my + 22, 11.5, T2)
+    rooms = {"Sea": (76, 108), "Beach": (76, 80), "Jungle": (76, 52), "Cave": (30, 52), "Mountain": (120, 80)}
+    labels = {"Sea": (9, 4, "start"), "Beach": (-9, 4, "end"), "Jungle": (9, 4, "start"),
+              "Cave": (0, -10, "middle"), "Mountain": (0, 19, "middle")}
+    for a, b in [("Sea", "Beach"), ("Beach", "Jungle"), ("Jungle", "Cave"), ("Beach", "Mountain")]:
+        (ax, ay), (bx, by) = rooms[a], rooms[b]
+        svg.add(f'<line x1="{mx + ax}" y1="{my + ay}" x2="{mx + bx}" y2="{my + by}" stroke="#fff" stroke-opacity=".2"/>')
+    for name, (rx, ry) in rooms.items():
+        svg.add(f'<circle cx="{mx + rx}" cy="{my + ry}" r="5" fill="#2E2526" stroke="#fff" stroke-opacity=".3"/>')
+        dx, dy, anchor = labels[name]
+        svg.text(SANS, name, mx + rx + dx, my + ry + dy, 10, T3, anchor=anchor)
+    route = [rooms["Sea"], rooms["Beach"], rooms["Jungle"], rooms["Cave"]]
+    stops = [(0, f"transform:translate({route[0][0]}px,{route[0][1]}px)")]
+    for (rx, ry), mt in zip(route[1:], moves):
+        stops += [(mt - .5, stops[-1][1]), (mt, f"transform:translate({rx}px,{ry}px)")]
+    stops += [(15.7, stops[-1][1]), (T, f"transform:translate({route[0][0]}px,{route[0][1]}px)")]
+    anim = svg.keyframes(T, stops, EASE_IO)
+    svg.add(f'<g transform="translate({mx} {my})"><g style="animation:{anim}"><circle r="11" fill="{SIGNAL}" opacity=".3"/>'
+            f'<circle r="5.5" fill="{SIGNAL}"/></g></g>')
+
+
+def scene_courses(svg, sx, sy):
+    T = 10.0
+    svg.add(f'<rect x="{sx + 20}" y="{sy + 20}" width="524" height="424" rx="18" fill="#0F0F11" stroke="#fff" stroke-opacity=".12"/>'
+            f'<line x1="{sx + 20}" y1="{sy + 58}" x2="{sx + 544}" y2="{sy + 58}" stroke="#fff" stroke-opacity=".08"/>'
+            f'<line x1="{sx + 200}" y1="{sy + 58}" x2="{sx + 200}" y2="{sy + 444}" stroke="#fff" stroke-opacity=".08"/>')
+    for i in range(3):
+        svg.add(f'<circle cx="{sx + 44 + i * 18}" cy="{sy + 39}" r="5.5" fill="#fff" fill-opacity=".16"/>')
+    svg.text(MONO, "Postman collection, 8 requests", sx + 330, sy + 43.5, 11.5, T3, anchor="middle")
+
+    requests = [("GET", "/api/courses", "200 OK", ['[', '  {', '    "id": 1,', '    "title": "Java Basics",',
+                                                    '    "instructor": "John Doe"', '  }', ']']),
+                ("GET", "/api/lessons/course/1", "200 OK", ['[', '  { "id": 1, "topic": "Introduction" },',
+                                                              '  { "id": 2, "topic": "Variables" },',
+                                                              '  { "id": 3, "topic": "Control Flow" }', ']']),
+                ("POST", "/api/lessons", "201 Created", ['{', '  "id": 4,', '  "topic": "Loops",',
+                                                           '  "courseId": 1', '}']),
+                ("DELETE", "/api/courses/2", "204 No Content", ['', 'Course 2 deleted.',
+                                                                  'Its lessons go with it,', 'cascade = ALL.'])]
+    sidebar = requests + [("PUT", "/api/courses/1", "", []), ("GET", "/api/lessons", "", [])]
+    slot = T / len(requests)
+    rx, ry0, rh = sx + 32, sy + 74, 40
+    # moving selection behind the active request
+    stops = []
+    for i in range(len(requests)):
+        y = i * rh
+        stops += [(i * slot, f"transform:translateY({y}px)"), (i * slot + slot - .5, f"transform:translateY({y}px)")]
+    stops.append((T, "transform:translateY(0)"))
+    anim = svg.keyframes(T, stops, EASE_IO)
+    svg.add(f'<rect x="{rx - 4}" y="{ry0}" width="164" height="{rh - 6}" rx="9" fill="#fff" fill-opacity=".08" '
+            f'stroke="#fff" stroke-opacity=".18" style="animation:{anim}"/>')
+    for i, (method, path, _, _) in enumerate(sidebar):
+        y = ry0 + i * rh + 22
+        color = SIGNAL if method == "DELETE" else (T1 if method == "GET" else RED_SOFT)
+        svg.text(MONO5, method, rx + 6, y, 10.5, color)
+        short = path if len(path) <= 15 else path[:14] + "…"
+        svg.text(MONO, short, rx + 56, y, 11, T2)
+
+    px = sx + 220
+    for i, (method, path, status, body) in enumerate(requests):
+        anim = svg.cycle(T, i * slot, (i + 1) * slot, dist=10)
+        cls = "" if i == 0 else ' class="alt"'
+        sw = SANS6.width(status, 12)
+        parts = [f'<rect x="{px}" y="{sy + 74}" width="304" height="34" rx="9" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".1"/>',
+                 svg.tstr(MONO5, method, px + 12, sy + 96, 12, SIGNAL if method == "DELETE" else T1),
+                 svg.tstr(MONO, path, px + 12 + MONO5.width(method + " ", 12), sy + 96, 12, T2),
+                 f'<rect x="{px}" y="{sy + 122}" width="{sw + 22:.1f}" height="26" rx="13" fill="#fff" fill-opacity=".1"/>',
+                 svg.tstr(SANS6, status, px + 11, sy + 139.5, 12, T1)]
+        for j, line in enumerate(body):
+            color = T2 if line.strip() in "[]{}" or not line.startswith(" ") else "#D2D2D7"
+            parts.append(svg.tstr(MONO, line, px + 2, sy + 176 + j * 21, 12, color))
+        svg.add(f'<g{cls}><g style="animation:{anim}">' + "".join(parts) + '</g></g>')
+
+    # data model: one course has many lessons
+    by = sy + 344
+    svg.add(f'<line x1="{px}" y1="{by - 14}" x2="{px + 304}" y2="{by - 14}" stroke="#fff" stroke-opacity=".08"/>')
+    for bx, name, fields in [(px, "Course", "id, title, instructor"), (px + 172, "Lesson", "id, topic, content")]:
+        svg.add(f'<rect x="{bx}" y="{by}" width="132" height="70" rx="12" fill="{NODE}" stroke="#fff" stroke-opacity=".16"/>')
+        svg.text(MONO5, name, bx + 14, by + 26, 13, T1)
+        svg.text(SANS, fields, bx + 14, by + 48, 11, T2)
+    svg.add(f'<path d="M{px + 132} {by + 35} H{px + 172}" stroke="{RED}" stroke-opacity=".6" stroke-width="1.5"/>')
+    svg.text(MONO, "1", px + 137, by + 30, 11, T2)
+    svg.text(MONO, "n", px + 162, by + 30, 11, T2)
+    svg.text(MONO, "@OneToMany, @JsonIgnore on the way back", px, by + 92, 10.5, T3)
+    svg.text(SANS, "Spring Boot on H2", rx + 2, sy + 418, 11.5, T3)
+
+
 SCENES = {"relay": scene_relay, "bidrush": scene_bidrush, "vibecheck": scene_vibecheck,
-          "service-auftrag": scene_service}
+          "service-auftrag": scene_service, "onlinecourses": scene_courses, "lost-on-the-island": scene_island}
 
 
 def project(p, index):
