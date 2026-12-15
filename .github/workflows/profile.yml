@@ -1,6 +1,6 @@
 name: Update profile images
 
-# Rebuilds the SVGs in assets/ every morning (for the "Latest push" field)
+# Rebuilds the SVGs in assets/ every morning with fresh numbers from the GitHub API
 # and whenever the texts in .profile/ change.
 on:
   schedule:
@@ -23,8 +23,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install font tools
-        run: pip install uharfbuzz fonttools
+      - name: Install font and image tools
+        run: pip install uharfbuzz fonttools pillow
 
       - name: Build images
         run: python .profile/build.py
@@ -33,7 +33,7 @@ jobs:
 
       - name: Commit changed images
         run: |
-          git add assets .profile/latest.json
+          git add -A assets README.md .profile/data.json
           if git diff --cached --quiet; then
             echo "Nothing changed"
             exit 0

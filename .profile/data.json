@@ -1,0 +1,56 @@
+{
+ "repos": {
+  "SarinhaCoxinhaBR/it3b-m321": {
+   "languages": {
+    "JavaScript": 3572661,
+    "Java": 192934,
+    "HTML": 78891,
+    "Shell": 33790,
+    "Dockerfile": 2073,
+    "PLpgSQL": 936
+   },
+   "sha": "e8dfb77",
+   "date": "2026-12-04"
+  },
+  "StephanieHartmann/Cleaning_Service": {
+   "languages": {
+    "PHP": 45556,
+    "TypeScript": 42566,
+    "CSS": 3506,
+    "JavaScript": 2697,
+    "PLpgSQL": 1022
+   },
+   "sha": "e00d491",
+   "date": "2026-10-15"
+  },
+  "StephanieHartmann/bidrush": {
+   "languages": {
+    "Java": 34011,
+    "HTML": 20763
+   },
+   "sha": "ed5baee",
+   "date": "2026-06-30"
+  },
+  "StephanieHartmann/vibecheckApp": {
+   "languages": {
+    "JavaScript": 128508
+   },
+   "sha": "64b7c9c",
+   "date": "2026-06-27"
+  },
+  "StephanieHartmann/onlinecourses": {
+   "languages": {
+    "Java": 15377
+   },
+   "sha": "f44ff57",
+   "date": "2026-01-25"
+  },
+  "StephanieHartmann/LostOnTheIslandGame": {
+   "languages": {
+    "Java": 27841
+   },
+   "sha": "a38af01",
+   "date": "2025-11-23"
+  }
+ }
+}
