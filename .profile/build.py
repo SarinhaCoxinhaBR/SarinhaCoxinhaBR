@@ -548,8 +548,11 @@ def streak(data):
     svg.add("".join(columns))
     current, longest, _ = streaks(cal)
     total = data.get("totals", {}).get("contributions", sum(c for _, c in cal))
-    facts = [(f"{total:,}".replace(",", "'"), "contributions in 12 months"), (f"{current} days", "current streak"),
-             (f"{longest} days", "longest streak")]
+    def days(n):
+        return f"{n} day" if n == 1 else f"{n} days"
+
+    facts = [(f"{total:,}".replace(",", "'"), "contributions in 12 months"), (days(current), "current streak"),
+             (days(longest), "longest streak")]
     svg.label = (f"Contribution calendar of the last 12 months: {total} contributions, "
                  f"current streak {current} days, longest streak {longest} days.")
     for i, (big, small) in enumerate(facts):
