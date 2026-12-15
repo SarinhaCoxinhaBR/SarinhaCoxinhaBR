@@ -1,8 +1,9 @@
-"""Build the profile images in ../assets.
+"""Build the animated profile images in ../assets.
 
-The profile looks like a gallery wall: the header is lit by a spotlight and every
-project hangs as a museum label. All text is shaped with HarfBuzz and turned into
-outlines, so the SVGs need no web fonts and look the same everywhere.
+Design: a dark product page. A hero with a moving red glow, a bento grid of facts,
+and one card per project with a small live scene that shows how the project works.
+All text is shaped with HarfBuzz and turned into outlines, so the SVGs need no web
+fonts. Motion uses CSS keyframes and SMIL, which both run inside GitHub README images.
 
 To change a text, edit it below and push: the GitHub Action rebuilds the images.
 Run locally:  pip install uharfbuzz fonttools  then  python .profile/build.py
@@ -22,85 +23,74 @@ OUT = os.path.join(HERE, "..", "assets")
 STATE = os.path.join(HERE, "latest.json")
 USER = "SarinhaCoxinhaBR"
 
-# Colours: near-black wall, warm greys, dark red accent.
-C = dict(wall="#0F0C0C", plate="#151111", edge="#2A1F20", light="#3A2224",
-         ink="#F1EAE9", body="#CDC4C3", meta="#9A8E8D", rule="#2F2525",
-         accent="#C88B90", dot="#A1323F")
-
+# ------------------------------------------------------------------- colours
+T1 = "#F5F5F7"      # primary text
+T2 = "#A1A1A6"      # secondary text
+T3 = "#6E6E73"      # tertiary text
+RED = "#E0384F"     # glow and live signals
+RED_DEEP = "#8E1A2E"
+RED_SOFT = "#F0909C"
+NODE = "#171213"
+EASE = "cubic-bezier(.16,1,.3,1)"      # long, soft ease-out
+EASE_IO = "cubic-bezier(.65,0,.35,1)"  # ease-in-out for moving things
 
 # ------------------------------------------------------------------- content
-
-ABOUT = [
-    "I build software from the database to the screen: REST APIs in Spring Boot, "
-    "web front ends in React and Next.js, mobile apps in React Native, and the "
-    "Docker setup that runs it all.",
-    "Most of these works come from my apprenticeship. Each one taught me one hard "
-    "problem: bids that arrive at the same moment, messages that must never get "
-    "lost, or an old PHP app that needed a new front end.",
-]
-
-WORKS = [
-    dict(slug="relay", title="Relay", year="2026", status="In progress",
-         medium="Java 21, Spring Boot 3, RabbitMQ 3.13, PostgreSQL 16, Docker Compose",
-         size="4 services in one internal network",
-         credit="Module M321, distributed systems, class project",
-         url="github.com/SarinhaCoxinhaBR/it3b-m321",
+PROJECTS = [
+    dict(slug="relay", title="Relay", tags=["Module M321", "In progress"],
+         tagline="Messages that never get lost.",
          text="A chat system built from small services instead of one big app. Every message "
-              "goes to RabbitMQ first. A batch writer saves up to 500 messages in one transaction, "
-              "and everyone in the room gets the message live over Server-Sent Events. Missed "
-              "messages are replayed with Last-Event-ID."),
-    dict(slug="bidrush", title="BidRush", year="2026",
-         medium="Java 21, Spring Boot 3.3, Spring Security, JWT, WebSocket with STOMP, H2",
-         size="Real-time bidding for many users at once",
-         credit="Module M223, built in a team of two",
-         url="github.com/StephanieHartmann/bidrush",
-         text="A live auction platform. Users sign in with a JWT, place bids and see every new "
-              "price the moment it happens, pushed over STOMP. When two people bid at the same "
-              "time, optimistic locking with @Version makes sure one bid wins cleanly and "
-              "nothing gets overwritten."),
-    dict(slug="vibecheck", title="VibeCheck", year="2026",
-         medium="React Native, Expo SDK 54, Firebase Auth, Cloud Firestore, Jamendo API",
-         size="9 screens, camera and GPS",
-         credit="Module M335, built in a team of two",
-         url="github.com/StephanieHartmann/vibecheckApp",
-         text="A social app for sharing a mood, not just a picture. A post combines a photo "
-              "from the camera, a vibe tag, the current location and a song from the Jamendo "
-              "music API. The feed has comments, search, user profiles and push notifications."),
-    dict(slug="service-auftrag", title="Service Auftrag", year="2026",
-         medium="Next.js, React 19, TypeScript, Tailwind CSS 4, PHP, Supabase",
-         size="5 steps from order to invoice",
-         credit="Team project, migration from legacy PHP",
-         url="github.com/StephanieHartmann/Cleaning_Service",
-         text="Order management for a service company, rebuilt from one PHP app into a separate "
-              "front end and API. It covers the whole order: capture, scheduling with a "
-              "conflict check, work reports with hours, billing and an A4 sheet ready to sign. "
-              "Forms check Swiss phone numbers before anything is saved."),
-    dict(slug="lost-on-the-island", title="Lost on the Island", year="2025",
-         medium="Java, Maven, command line",
-         size="5 rooms, about 900 lines of Java",
-         credit="Object-oriented programming, team project",
-         url="github.com/StephanieHartmann/LostOnTheIslandGame",
-         text="A text adventure for the terminal. After a storm you wash up in the sea and "
-              "move between beach, jungle, cave and mountain by typing commands. Rooms, items, "
-              "animals and the player are separate classes, and the game checks for victory "
-              "and defeat after every move."),
+              "goes through RabbitMQ. A batch writer stores up to 500 messages in one "
+              "transaction, and everyone in the room receives them live over Server-Sent Events.",
+         stack=["Java 21", "Spring Boot 3", "RabbitMQ", "PostgreSQL 16", "Docker Compose", "Testcontainers"],
+         url="github.com/SarinhaCoxinhaBR/it3b-m321"),
+    dict(slug="bidrush", title="BidRush", tags=["Module M223", "Team of two"],
+         tagline="Every bid, in real time.",
+         text="A live auction platform. Users sign in with a JWT, bid on a lot and see each new "
+              "price the moment it happens, pushed over STOMP. When two bids arrive at once, "
+              "optimistic locking with @Version lets one win cleanly and loses nothing.",
+         stack=["Java 21", "Spring Boot 3.3", "Spring Security", "JWT", "WebSocket", "H2"],
+         url="github.com/StephanieHartmann/bidrush"),
+    dict(slug="vibecheck", title="VibeCheck", tags=["Module M335", "Team of two"],
+         tagline="Share a mood, not just a photo.",
+         text="A social app where a post is a photo from the camera, a mood, the current place "
+              "and a song from the Jamendo music API. The feed has comments, search, profiles "
+              "and push notifications.",
+         stack=["React Native", "Expo SDK 54", "Firebase Auth", "Firestore", "Jamendo API"],
+         url="github.com/StephanieHartmann/vibecheckApp"),
+    dict(slug="service-auftrag", title="Service Auftrag", tags=["Team project", "Migration"],
+         tagline="From order to invoice in five steps.",
+         text="Order management for a service company, moved from one legacy PHP app to a "
+              "Next.js front end and a PHP API. It handles capture, scheduling with a conflict "
+              "check, work reports, billing and an A4 sheet ready to sign.",
+         stack=["Next.js", "React 19", "TypeScript", "Tailwind CSS 4", "PHP", "Supabase"],
+         url="github.com/StephanieHartmann/Cleaning_Service"),
+    dict(slug="lost-on-the-island", title="Lost on the Island", tags=["Java", "Team project"],
+         tagline="A whole island in the terminal.",
+         text="A text adventure. You wash up after a storm and explore sea, beach, jungle, cave "
+              "and mountain by typing commands. Rooms, items, animals and the player are "
+              "separate classes, and the game checks for victory after every move.",
+         stack=["Java", "Maven", "OOP", "Command line"],
+         url="github.com/StephanieHartmann/LostOnTheIslandGame"),
 ]
 
-MATERIALS = [
-    ("Languages", ["Java", "JavaScript", "TypeScript", "PHP", "SQL", "Python"]),
-    ("Frameworks", ["Spring Boot", "Spring Security", "React", "Next.js", "React Native", "Expo"]),
-    ("Data", ["PostgreSQL", "MySQL", "H2", "Supabase", "Firebase"]),
-    ("Infrastructure", ["Docker", "Docker Compose", "RabbitMQ", "Git", "GitHub"]),
-    ("Practice", ["Automated tests", "Testcontainers", "Postman", "Web security", "Documentation"]),
+TOOLKIT = [
+    ("Languages", [("Java", "M223, M321"), ("JavaScript", "M323"), ("TypeScript", ""),
+                   ("PHP", "M183, M450"), ("SQL", ""), ("Python", "")]),
+    ("Frameworks", [("Spring Boot", "M223, M321"), ("Spring Security", "M223"), ("React", ""),
+                    ("Next.js", ""), ("React Native", "M335"), ("Expo", "M335")]),
+    ("Data", [("PostgreSQL", "M321"), ("MySQL", "M183"), ("H2", "M223"),
+              ("Supabase", ""), ("Firebase", "M335")]),
+    ("Infrastructure", [("Docker", "M347"), ("Docker Compose", "M321, M347"), ("RabbitMQ", "M321"),
+                        ("Git", ""), ("GitHub Actions", "")]),
+    ("Practice", [("Automated tests", "M450"), ("Testcontainers", "M321"), ("Postman", ""),
+                  ("Web security", "M183"), ("Process docs", "M254")]),
 ]
 
 
 # ------------------------------------------------------------------- latest push
-
 def latest_push():
-    """Most recently pushed public repo of the user (not this profile repo).
-
-    Falls back to the last saved value when the GitHub API cannot be reached."""
+    """Most recently pushed public repo of the user, except this profile repo.
+    Keeps the last saved value when the GitHub API cannot be reached."""
     saved = {"repo": "it3b-m321", "date": "2026-12-04"}
     if os.path.exists(STATE):
         with open(STATE) as f:
@@ -117,20 +107,16 @@ def latest_push():
             if repo["name"].lower() != USER.lower():
                 saved = {"repo": repo["name"], "date": repo["pushed_at"][:10]}
                 break
-    except Exception as error:  # offline or rate limited: keep the saved value
+    except Exception as error:
         print("GitHub API not reachable, keeping saved value:", error)
     with open(STATE, "w") as f:
         json.dump(saved, f, indent=2)
         f.write("\n")
     day = datetime.date.fromisoformat(saved["date"])
-    when = f"{day.day} {day.strftime('%B')}"
-    if day.year != datetime.date.today().year:
-        when += f" {day.year}"
-    return f'{saved["repo"]}, {when}'
+    return saved["repo"], f"{day.day} {day.strftime('%B')} {day.year}"
 
 
-# ------------------------------------------------------------------- type setting
-
+# ------------------------------------------------------------------- type
 class Face:
     def __init__(self, file, key, **variations):
         face = hb.Face(hb.Blob.from_file_path(os.path.join(FONTS, file)))
@@ -148,8 +134,8 @@ class Face:
                 for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
 
     def width(self, text, size, track=0.0):
-        glyphs = self.shape(text)
-        return sum(a for _, a, _, _ in glyphs) * size / self.upm + track * size * (len(glyphs) - 1)
+        g = self.shape(text)
+        return sum(a for _, a, _, _ in g) * size / self.upm + track * size * max(len(g) - 1, 0)
 
     def outline(self, gid):
         pen = SVGPathPen(None, ntos=lambda v: f"{v:.0f}")
@@ -157,31 +143,33 @@ class Face:
         return pen.getCommands()
 
 
-DISPLAY = Face("Newsreader.ttf", "d", wght=280, opsz=72)
-TITLE = Face("Newsreader-Italic.ttf", "t", wght=340, opsz=72)
-SERIF = Face("Newsreader.ttf", "s", wght=340, opsz=72)
-SANS = Face("SchibstedGrotesk.ttf", "g", wght=400)
-SANS_M = Face("SchibstedGrotesk.ttf", "k", wght=520)
+SANS = Face("SchibstedGrotesk.ttf", "a", wght=400)
+SANS5 = Face("SchibstedGrotesk.ttf", "b", wght=500)
+SANS6 = Face("SchibstedGrotesk.ttf", "c", wght=600)
+SANS7 = Face("SchibstedGrotesk.ttf", "d", wght=720)
+SANS8 = Face("SchibstedGrotesk.ttf", "e", wght=820)
+MONO = Face("JetBrainsMono.ttf", "m", wght=400)
+MONO5 = Face("JetBrainsMono.ttf", "n", wght=560)
 
 
+# ------------------------------------------------------------------- svg document
 class Svg:
     def __init__(self, w, h, label):
         self.w, self.h, self.label = w, h, label
-        self.defs = {}
+        self.glyphs = {}
+        self.defs = []
+        self.css = []
         self.parts = []
+        self.n = 0
+
+    def uid(self, prefix="u"):
+        self.n += 1
+        return f"{prefix}{self.n}"
 
     def add(self, s):
         self.parts.append(s)
 
-    def group(self, cls, delay):
-        """Open an animated group. Close it with end()."""
-        self.add(f'<g class="{cls}" style="animation-delay:{delay:.2f}s">')
-
-    def end(self):
-        self.add("</g>")
-
-    def text(self, face, txt, x, y, size, color, anchor="start", track=0.0):
-        """Draw one line of text as outlines. Returns the line width."""
+    def glyph_uses(self, face, txt, x, y, size, anchor="start", track=0.0):
         w = face.width(txt, size, track)
         if anchor == "end":
             x -= w
@@ -191,16 +179,24 @@ class Svg:
         uses = []
         for gid, adv, xo, yo in face.shape(txt):
             key = f"{face.key}{gid}"
-            if key not in self.defs:
-                self.defs[key] = face.outline(gid)
-            if self.defs[key]:
+            if key not in self.glyphs:
+                self.glyphs[key] = face.outline(gid)
+            if self.glyphs[key]:
                 uses.append(f'<use href="#{key}" x="{(x + xo * s) / s:.1f}" y="{(y - yo * s) / s:.1f}"/>')
             x += adv * s + track * size
-        self.add(f'<g fill="{color}" transform="scale({s:.5f})">{"".join(uses)}</g>')
+        return f'<g transform="scale({s:.5f})">{"".join(uses)}</g>', w
+
+    def text(self, face, txt, x, y, size, fill, anchor="start", track=0.0):
+        g, w = self.glyph_uses(face, txt, x, y, size, anchor, track)
+        self.add(f'<g fill="{fill}">{g}</g>')
         return w
 
-    def para(self, face, txt, x, y, size, color, width, lead):
-        """Wrapped paragraph. Returns the baseline of the last line."""
+    def tstr(self, face, txt, x, y, size, fill, anchor="start", track=0.0):
+        """Same as text() but returns the markup instead of adding it."""
+        g, _ = self.glyph_uses(face, txt, x, y, size, anchor, track)
+        return f'<g fill="{fill}">{g}</g>'
+
+    def para(self, face, txt, x, y, size, fill, width, lead):
         lines, cur = [], ""
         for word in txt.split():
             trial = f"{cur} {word}".strip()
@@ -211,204 +207,690 @@ class Svg:
                 cur = word
         lines.append(cur)
         for i, line in enumerate(lines):
-            self.text(face, line, x, y + i * lead, size, color)
+            self.text(face, line, x, y + i * lead, size, fill)
         return y + (len(lines) - 1) * lead
 
-    def hline(self, x1, x2, y, delay):
-        """Rule that draws itself from left to right."""
-        self.add(f'<line class="draw-x" style="animation-delay:{delay:.2f}s" x1="{x1}" y1="{y}" '
-                 f'x2="{x2}" y2="{y}" stroke="{C["rule"]}" stroke-width="1.2"/>')
+    def masked(self, face, txt, x, y, size, paint, anchor="start", track=0.0):
+        """Text used as a mask, so a gradient (and a moving sheen) can fill it."""
+        g, w = self.glyph_uses(face, txt, x, y, size, anchor, track)
+        mid = self.uid("mask")
+        self.defs.append(f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{self.w}" height="{self.h}">'
+                         f'<g fill="#fff">{g}</g></mask>')
+        self.add(f'<g mask="url(#{mid})">{paint}</g>')
+        return w
 
-    def vline(self, x, y1, y2, delay):
-        """Divider that draws itself from top to bottom."""
-        self.add(f'<line class="draw-y" style="animation-delay:{delay:.2f}s" x1="{x}" y1="{y1}" '
-                 f'x2="{x}" y2="{y2}" stroke="{C["rule"]}" stroke-width="1.2"/>')
+    def keyframes(self, period, stops, ease=EASE):
+        """Keyframes for an infinite loop. stops: [(seconds, 'css'), ...]"""
+        name = self.uid("k")
+        body = "".join(f"{100 * t / period:.3f}%{{{p};animation-timing-function:{ease}}}" for t, p in stops)
+        self.css.append(f"@keyframes {name}{{{body}}}")
+        return f"{name} {period}s infinite"
 
-    def live_dot(self, x, y):
-        """Dark red dot with a slow pulse: marks work in progress."""
-        self.add(f'<circle class="halo" cx="{x}" cy="{y}" r="5.5" fill="{C["dot"]}"/>'
-                 f'<circle cx="{x}" cy="{y}" r="5.5" fill="{C["dot"]}"/>')
+    def cycle(self, period, start, end, dist=14):
+        """One state of a crossfade carousel: slides in at start, out at end."""
+        hide_in = f"opacity:0;transform:translateY({dist}px)"
+        show = "opacity:1;transform:translateY(0)"
+        hide_out = f"opacity:0;transform:translateY(-{dist}px)"
+        stops = []
+        if start > 0:
+            stops.append((0, hide_in))
+        stops += [(start, hide_in), (start + 0.6, show), (end - 0.35, show), (end, hide_out)]
+        if end < period:
+            stops.append((period, hide_out))
+        return self.keyframes(period, stops)
 
-    def save(self, name, extra_defs="", style=""):
-        glyphs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in self.defs.items() if d)
+    def save(self, name):
+        glyphs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in self.glyphs.items() if d)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
                f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{self.label}">'
-               f'<title>{self.label}</title><style>{MOTION}{style}</style>'
-               f'<defs>{glyphs}{GRAIN}{extra_defs}</defs>{"".join(self.parts)}</svg>')
+               f'<title>{self.label}</title><style>{BASE_CSS}{"".join(self.css)}</style>'
+               f'<defs>{glyphs}{COMMON_DEFS}{"".join(self.defs)}</defs>{"".join(self.parts)}</svg>')
         with open(os.path.join(OUT, name), "w") as f:
             f.write(svg)
+        return len(svg)
 
 
-# Motion: lines draw themselves, content fades in after them, live dots pulse.
-# Everything ends in its normal state, so viewers without animation see the full page.
-MOTION = (
-    ".fade{animation:fade .9s cubic-bezier(.2,.7,.2,1) both}"
-    ".draw-x,.draw-y{transform-box:fill-box;animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}"
-    ".draw-x{transform-origin:left center}.draw-y{transform-origin:center top}"
-    ".halo{transform-box:fill-box;transform-origin:center;animation:pulse 2.8s cubic-bezier(.2,.6,.3,1) 1.5s infinite both}"
-    "@keyframes fade{from{opacity:0}}"
-    "@keyframes draw{from{transform:scale(0)}}"
-    ".draw-x{animation-name:draw-x}.draw-y{animation-name:draw-y}"
-    "@keyframes draw-x{from{transform:scaleX(0)}}"
-    "@keyframes draw-y{from{transform:scaleY(0)}}"
-    "@keyframes pulse{0%{transform:scale(1);opacity:.6}80%,100%{transform:scale(3.4);opacity:0}}"
-    "@media (prefers-reduced-motion:reduce){*{animation:none!important}.halo{opacity:0}}"
+BASE_CSS = (
+    f".in{{animation:in 1.4s {EASE} both}}"
+    f".pop{{transform-box:fill-box;transform-origin:center;animation:pop .9s {EASE} both}}"
+    ".fb{transform-box:fill-box;transform-origin:center}"
+    "@keyframes in{from{opacity:0;transform:translateY(26px)}}"
+    "@keyframes pop{from{opacity:0;transform:scale(.6)}}"
+    f".pulse{{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s {EASE} infinite}}"
+    "@keyframes pulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3.2);opacity:0}}"
+    "@media (prefers-reduced-motion:reduce){*{animation:none!important}.alt{display:none}.pulse{opacity:0}}"
 )
 
-GRAIN = ('<filter id="grain" x="0" y="0" width="100%" height="100%">'
-         '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
-         '<feColorMatrix type="saturate" values="0"/></filter>')
-
-W = 1200
-L, R = 88, 1112
-
-
-def plate(svg, h, fill):
-    svg.add(f'<rect x="0.75" y="0.75" width="{W - 1.5}" height="{h - 1.5}" rx="20" fill="{fill}" stroke="{C["edge"]}" stroke-width="1.5"/>')
-
-
-def grain(svg, h):
-    svg.add(f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="20" filter="url(#grain)" opacity=".07"/>')
-
-
-# ------------------------------------------------------------------- header
-
-def header(latest):
-    H = 820
-    svg = Svg(W, H, "Sarah. Application developer in training, Informatiker EFZ. Portfolio 2025 to 2026.")
-    plate(svg, H, C["wall"])
-    # spotlight: switches on with a flicker, then drifts slowly like a stage light
-    svg.add('<g clip-path="url(#plate)"><g class="light"><g class="drift">'
-            f'<rect x="-300" y="0" width="{W + 600}" height="{H}" fill="url(#spot)"/></g></g></g>')
-    grain(svg, H)
-
-    svg.group("fade", 0.2)
-    svg.text(SANS, "SarinhaCoxinhaBR", L, 92, 16, C["meta"])
-    svg.text(SANS, "Portfolio, 2025–2026", R, 92, 16, C["meta"], anchor="end")
-    svg.end()
-
-    svg.group("rise", 0.5)
-    svg.text(DISPLAY, "Sarah", L - 8, 318, 210, C["ink"], track=-0.015)
-    svg.end()
-    svg.group("fade", 0.9)
-    svg.text(TITLE, "Application developer in training", L, 384, 36, C["body"])
-    svg.text(SANS, "Informatiker EFZ, Applikationsentwicklung", L, 424, 18, C["meta"])
-    svg.end()
-
-    x2 = 668
-    svg.group("fade", 1.1)
-    y = svg.para(SANS, ABOUT[0], x2, 176, 19, C["body"], R - x2, 30)
-    svg.para(SANS, ABOUT[1], x2, y + 46, 19, C["body"], R - x2, 30)
-    svg.end()
-
-    svg.hline(L, R, 500, 1.3)
-    cols = [("Focus", "Full-stack and mobile development"),
-            ("Languages", "German, English, Portuguese"),
-            ("Currently", "Distributed systems, module M321"),
-            ("Latest push", latest)]
-    cw = (R - L) / 4
-    for i, (k, v) in enumerate(cols):
-        x = L + i * cw
-        svg.group("fade", 1.7 + i * 0.12)
-        svg.text(SANS_M, k, x, 540, 14.5, C["meta"])
-        svg.para(SANS, v, x, 568, 17.5, C["body"], cw - 36, 26)
-        svg.end()
-        if k == "Currently":
-            svg.live_dot(x + SANS_M.width(k, 14.5) + 14, 535)
-
-    svg.hline(L, R, 660, 2.0)
-    svg.group("fade", 2.4)
-    svg.text(TITLE, "Selected works", L, 752, 58, C["ink"])
-    svg.text(SANS, "Five projects, newest first", R, 752, 17, C["meta"], anchor="end")
-    svg.end()
-
-    defs = (f'<clipPath id="plate"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20"/></clipPath>'
-            '<radialGradient id="spot" cx="300" cy="-60" r="760" gradientUnits="userSpaceOnUse" '
-            'gradientTransform="translate(300 -60) scale(1.25 1) translate(-300 60)">'
-            f'<stop offset="0" stop-color="{C["light"]}"/><stop offset=".55" stop-color="{C["light"]}" stop-opacity=".35"/>'
-            f'<stop offset="1" stop-color="{C["wall"]}" stop-opacity="0"/></radialGradient>')
-    style = (".light{animation:on 1.8s cubic-bezier(.3,.6,.2,1) both}"
-             ".drift{animation:drift 14s ease-in-out 2s infinite alternate}"
-             ".rise{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}"
-             "@keyframes on{0%{opacity:0}30%{opacity:.7}38%{opacity:.15}48%{opacity:.8}56%{opacity:.4}100%{opacity:1}}"
-             "@keyframes drift{from{transform:translateX(0)}to{transform:translateX(300px)}}"
-             "@keyframes rise{from{opacity:0;transform:translateY(14px)}}")
-    svg.save("header.svg", defs, style)
+COMMON_DEFS = (
+    '<linearGradient id="cardfill" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#171213"/><stop offset="1" stop-color="#0B0909"/></linearGradient>'
+    '<linearGradient id="cardline" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/>'
+    '<stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>'
+    '<linearGradient id="stagefill" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#110D0E"/><stop offset="1" stop-color="#080707"/></linearGradient>'
+    f'<radialGradient id="glow"><stop offset="0" stop-color="{RED}" stop-opacity=".55"/>'
+    f'<stop offset=".45" stop-color="{RED_DEEP}" stop-opacity=".18"/><stop offset="1" stop-color="{RED_DEEP}" stop-opacity="0"/></radialGradient>'
+    '<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E4DDDF"/>'
+    '<stop offset="1" stop-color="#8F8587"/></linearGradient>'
+    '<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/>'
+    '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    '<linearGradient id="h2grad" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#F5F5F7"/><stop offset="1" stop-color="#9E9EA4"/></linearGradient>'
+    '<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
+    '<circle cx="1" cy="1" r="1" fill="#fff" fill-opacity=".07"/></pattern>'
+    '<filter id="grain" x="0" y="0" width="100%" height="100%">'
+    '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
+    '<feColorMatrix type="saturate" values="0"/></filter>'
+)
 
 
-# ------------------------------------------------------------------- work labels
-
-def work(w, index):
-    H = 400
-    t0 = 0.3 + index * 0.25  # labels light up one after another down the page
-    svg = Svg(W, H, f'{w["title"]}, {w["year"]}. {w["medium"]}. {w["size"]}. {w["credit"]}. {w["text"]}')
-    plate(svg, H, C["plate"])
-    grain(svg, H)
-
-    if w.get("status"):
-        svg.live_dot(L + 5.5, 76)
-        svg.group("fade", t0)
-        svg.text(SANS_M, w["status"], L + 22, 81, 15, C["accent"])
-        svg.end()
-
-    size = 54
-    full = TITLE.width(w["title"], size) + SERIF.width(f', {w["year"]}', size)
-    if full > 440:  # long titles shrink so they stay left of the divider
-        size = size * 440 / full
-    svg.group("fade", t0)
-    tw = svg.text(TITLE, w["title"], L, 140, size, C["ink"])
-    svg.text(SERIF, f', {w["year"]}', L + tw, 140, size, C["meta"])
-    svg.end()
-
-    svg.group("fade", t0 + 0.35)
-    y = svg.para(SANS, w["medium"], L, 196, 17.5, C["body"], 420, 27)
-    y = svg.para(SANS, w["size"], L, y + 34, 16, C["meta"], 420, 25)
-    svg.para(SANS, w["credit"], L, y + 25, 16, C["meta"], 420, 25)
-    svg.end()
-
-    svg.vline(560, 66, H - 66, t0 + 0.15)
-    x2 = 604
-    svg.group("fade", t0 + 0.6)
-    svg.para(SANS, w["text"], x2, 120, 19.5, C["body"], R - x2, 31)
-    svg.end()
-    svg.group("fade", t0 + 0.9)
-    svg.text(SANS, w["url"], x2, H - 62, 15.5, C["accent"])
-    svg.end()
-    svg.save(f'work-{w["slug"]}.svg')
+# ------------------------------------------------------------------- building blocks
+def delay(d):
+    return f' style="animation-delay:{d:.2f}s"'
 
 
-# ------------------------------------------------------------------- materials
+def card(svg, x, y, w, h, r=30):
+    svg.add(f'<rect x="{x + .6}" y="{y + .6}" width="{w - 1.2}" height="{h - 1.2}" rx="{r}" '
+            f'fill="url(#cardfill)" stroke="url(#cardline)" stroke-width="1.2"/>')
 
-def materials():
-    H = 520
-    label = "Materials and methods. " + ". ".join(f'{k}: {", ".join(v)}' for k, v in MATERIALS) + "."
+
+def live_dot(svg, x, y, r=4.5):
+    svg.add(f'<circle class="pulse" cx="{x}" cy="{y}" r="{r}" fill="{RED}"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{RED}"/>')
+
+
+def pill(svg, x, y, label, dot=False, size=14.5, h=34):
+    """Rounded tag. (x, y) is the top left corner. Returns its width."""
+    pad = 15
+    w = SANS5.width(label, size) + 2 * pad + (16 if dot else 0)
+    svg.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h / 2}" fill="#fff" fill-opacity=".05" '
+            f'stroke="#fff" stroke-opacity=".13"/>')
+    tx = x + pad
+    if dot:
+        live_dot(svg, x + pad + 3.5, y + h / 2, 3.5)
+        tx += 16
+    svg.text(SANS5, label, tx, y + h / 2 + size * .36, size, "#D8D8DC")
+    return w
+
+
+def check(x, y, s=1.0, color="#fff"):
+    return (f'<path d="M{x - 6 * s:.1f} {y:.1f} l{4.2 * s:.1f} {4.2 * s:.1f} l{8 * s:.1f} {-8.5 * s:.1f}" fill="none" '
+            f'stroke="{color}" stroke-width="{2.4 * s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def mover(path, period, a, b, offset=0.0, r=4.2, color="#FF7A8A"):
+    """A glowing dot that travels along `path` between seconds a and b of each loop (SMIL)."""
+    ka, kb = a / period, b / period
+    begin = f"{-offset:.2f}s"
+    return (f'<g opacity="0"><circle r="{r * 2.6:.1f}" fill="{RED}" opacity=".28"/><circle r="{r}" fill="{color}"/>'
+            f'<animateMotion dur="{period}s" begin="{begin}" repeatCount="indefinite" path="{path}" '
+            f'keyPoints="0;0;1;1" keyTimes="0;{ka:.4f};{kb:.4f};1" calcMode="spline" '
+            f'keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1"/>'
+            f'<animate attributeName="opacity" dur="{period}s" begin="{begin}" repeatCount="indefinite" '
+            f'values="0;0;1;1;0;0" keyTimes="0;{ka:.4f};{ka + .015:.4f};{kb - .015:.4f};{kb:.4f};1"/></g>')
+
+
+# ------------------------------------------------------------------- hero
+def hero():
+    W, H = 1200, 720
+    svg = Svg(W, H, "Sarah. Full-stack and mobile developer in training, Informatiker EFZ.")
+    svg.defs.append(f'<clipPath id="heroclip"><rect width="{W}" height="{H}" rx="34"/></clipPath>'
+                    '<radialGradient id="b1"><stop offset="0" stop-color="#A3172F" stop-opacity=".85"/>'
+                    '<stop offset="1" stop-color="#A3172F" stop-opacity="0"/></radialGradient>'
+                    '<radialGradient id="b2"><stop offset="0" stop-color="#5C0E2C" stop-opacity=".9"/>'
+                    '<stop offset="1" stop-color="#5C0E2C" stop-opacity="0"/></radialGradient>'
+                    '<radialGradient id="b3"><stop offset="0" stop-color="#E0384F" stop-opacity=".45"/>'
+                    '<stop offset="1" stop-color="#E0384F" stop-opacity="0"/></radialGradient>'
+                    '<linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">'
+                    '<stop offset="0" stop-color="#FF8090" stop-opacity="0"/><stop offset=".5" stop-color="#FFB3BC"/>'
+                    '<stop offset="1" stop-color="#FF8090" stop-opacity="0"/></linearGradient>'
+                    '<linearGradient id="h2fill" x1="0" y1="0" x2="1" y2="0">'
+                    '<stop offset="0" stop-color="#8E8E93"/><stop offset=".5" stop-color="#F5F5F7"/>'
+                    '<stop offset="1" stop-color="#8E8E93"/></linearGradient>')
+    svg.css.append(
+        f".aur{{animation:aur 2.4s {EASE} both}}@keyframes aur{{from{{opacity:0}}}}"
+        f".d1{{animation:d1 19s {EASE_IO} infinite alternate}}@keyframes d1{{to{{transform:translate(260px,-70px) scale(1.15)}}}}"
+        f".d2{{animation:d2 23s {EASE_IO} infinite alternate}}@keyframes d2{{to{{transform:translate(-300px,-40px) scale(.9)}}}}"
+        f".d3{{animation:d3 15s {EASE_IO} infinite alternate}}@keyframes d3{{to{{transform:translate(160px,-90px) scale(1.3)}}}}"
+        f".hz{{animation:hz 6s {EASE_IO} infinite alternate}}@keyframes hz{{from{{opacity:.45}}}}"
+        f".rise{{animation:rise 1.8s {EASE} both}}@keyframes rise{{from{{opacity:0;transform:translateY(40px) scale(.97)}}}}"
+        ".rise{transform-box:fill-box;transform-origin:center bottom}"
+        f".sh{{animation:sh 7s {EASE_IO} 2.2s infinite both}}"
+        "@keyframes sh{0%{transform:translateX(-520px)}38%,100%{transform:translateX(1260px)}}"
+    )
+    svg.add('<g clip-path="url(#heroclip)">')
+    svg.add(f'<rect width="{W}" height="{H}" fill="#000"/>')
+    svg.add('<g class="aur">'
+            '<g class="d2"><ellipse cx="900" cy="700" rx="560" ry="360" fill="url(#b2)"/></g>'
+            '<g class="d1"><ellipse cx="300" cy="720" rx="520" ry="330" fill="url(#b1)"/></g>'
+            '<g class="d3"><ellipse cx="640" cy="760" rx="360" ry="220" fill="url(#b3)"/></g>'
+            '</g>')
+    # planet horizon: a huge circle whose top edge glows
+    svg.add('<g class="aur" style="animation-delay:.6s"><g class="hz">'
+            '<circle cx="600" cy="2160" r="1560" fill="#000" fill-opacity=".72"/>'
+            '<circle cx="600" cy="2160" r="1560" fill="none" stroke="url(#horizon)" stroke-width="14" stroke-opacity=".18"/>'
+            '<circle cx="600" cy="2160" r="1560" fill="none" stroke="url(#horizon)" stroke-width="1.6"/></g></g>')
+    svg.add(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity=".06"/>')
+
+    label = "Apprentice application developer, Informatiker EFZ"
+    pw = SANS5.width(label, 15) + 30 + 16
+    svg.add(f'<g class="in"{delay(.2)}>')
+    pill(svg, 600 - pw / 2, 150, label, dot=True, size=15, h=38)
+    svg.add('</g>')
+
+    # the name: metallic, with a light sweep across it every few seconds
+    svg.add(f'<g class="rise"{delay(.35)}>')
+    svg.masked(SANS8, "Sarah", 600, 392, 214, f'<rect x="0" y="180" width="{W}" height="240" fill="url(#metal)"/>'
+               f'<rect class="sh" x="0" y="180" width="300" height="240" fill="url(#sheen)" opacity=".55"/>',
+               anchor="middle", track=-0.045)
+    svg.add('</g>')
+
+    svg.add(f'<g class="in"{delay(.75)}>')
+    svg.masked(SANS6, "Full-stack and mobile developer in training.", 600, 474, 40,
+               f'<rect x="80" y="430" width="1040" height="60" fill="url(#h2fill)"/>', anchor="middle", track=-0.015)
+    svg.add('</g>')
+    svg.add(f'<g class="in"{delay(.95)}>')
+    svg.text(SANS, "Spring Boot APIs. React and Next.js front ends. React Native apps. Docker underneath.",
+             600, 530, 21, T2, anchor="middle")
+    svg.add('</g>')
+    svg.add('</g>')
+    svg.add(f'<rect x=".6" y=".6" width="{W - 1.2}" height="{H - 1.2}" rx="34" fill="none" stroke="#fff" stroke-opacity=".09"/>')
+    return svg.save("hero.svg")
+
+
+# ------------------------------------------------------------------- bento
+def bento(latest_repo, latest_when):
+    W, G = 1200, 20
+    cw = (W - 2 * G) / 3
+    H = 320 + G + 360
+    svg = Svg(W, H, f"About Sarah. From the database to the screen. 5 projects on GitHub. Languages: German, "
+                    f"English, Portuguese. Now: distributed systems. Latest push: {latest_repo}, {latest_when}.")
+
+    # about (wide)
+    x, y, w, h = 0, 0, 2 * cw + G, 320
+    svg.add(f'<g class="in"{delay(.1)}>')
+    card(svg, x, y, w, h)
+    svg.add(f'<ellipse cx="{x + w - 40:.1f}" cy="{y + 40}" rx="260" ry="180" fill="url(#glow)" opacity=".35"/>')
+    svg.text(SANS5, "About", x + 44, y + 64, 17, T2)
+    svg.text(SANS7, "From the database to the screen.", x + 44, y + 138, 42, T1, track=-0.025)
+    svg.para(SANS, "I like owning a feature end to end: the API, the interface and the containers "
+                   "that run it. Most of my projects come from my apprenticeship, and each one "
+                   "taught me one hard problem.", x + 44, y + 196, 19.5, T2, w - 120, 30)
+    svg.add('</g>')
+
+    # projects counter with an odometer
+    x = 2 * cw + 2 * G
+    svg.add(f'<g class="in"{delay(.25)}>')
+    card(svg, x, y, cw, h)
+    svg.text(SANS5, "Projects", x + 40, y + 64, 17, T2)
+    clip = svg.uid("clip")
+    svg.defs.append(f'<clipPath id="{clip}"><rect x="{x + 30:.1f}" y="{y + 92}" width="180" height="150"/></clipPath>')
+    svg.css.append(f".odo{{animation:odo 2.6s {EASE} .6s both}}@keyframes odo{{from{{transform:translateY(900px)}}}}")
+    digits = "".join(svg.tstr(SANS8, str(k), x + 38, y + 226 - (5 - k) * 180, 160, "url(#metal)") for k in range(6))
+    svg.add(f'<g clip-path="url(#{clip})"><g class="odo">{digits}</g></g>')
+    svg.text(SANS, "on GitHub, 2025–2026", x + 40, y + 272, 18, T2)
+    for i in range(5):
+        svg.add(f'<rect class="pop" style="animation-delay:{2.2 + i * .12:.2f}s" x="{x + cw - 64 - (4 - i) * 22:.1f}" '
+                f'y="{y + 54}" width="14" height="14" rx="4" fill="{RED}" fill-opacity="{.35 + i * .15:.2f}"/>')
+    svg.add('</g>')
+
+    # stack orbit
+    y2 = 320 + G
+    x, h = 0, 360
+    svg.add(f'<g class="in"{delay(.4)}>')
+    card(svg, x, y2, cw, h)
+    svg.text(SANS5, "Core stack", x + 40, y2 + 64, 17, T2)
+    cx, cy = x + cw / 2, y2 + 200
+    orbits = [(122, 64, 36, ["Java", "Spring Boot", "React", "Next.js", "Docker", "PostgreSQL"])]
+    for rx, ry, _, _ in orbits:
+        svg.add(f'<ellipse cx="{cx:.1f}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="#fff" stroke-opacity=".09"/>')
+    svg.add(f'<ellipse cx="{cx:.1f}" cy="{cy}" rx="78" ry="40" fill="none" stroke="#fff" stroke-opacity=".06"/>'
+            f'<circle cx="{cx:.1f}" cy="{cy}" r="60" fill="url(#glow)"/>'
+            f'<circle cx="{cx:.1f}" cy="{cy}" r="15" fill="{RED}"/><circle class="pulse" cx="{cx:.1f}" cy="{cy}" r="15" fill="{RED}"/>')
+    for rx, ry, dur, names in orbits:
+        path = f"M{cx + rx:.1f} {cy} A{rx} {ry} 0 1 1 {cx - rx:.1f} {cy} A{rx} {ry} 0 1 1 {cx + rx:.1f} {cy}"
+        for i, name in enumerate(names):
+            tw = SANS5.width(name, 13.5)
+            chip = (f'<rect x="{-tw / 2 - 11:.1f}" y="-14" width="{tw + 22:.1f}" height="28" rx="14" fill="#1C1617" '
+                    f'stroke="#fff" stroke-opacity=".16"/>' + svg.tstr(SANS5, name, 0, 5, 13.5, "#E8E8EC", anchor="middle"))
+            svg.add(f'<g>{chip}<animateMotion dur="{dur}s" begin="{-dur * i / len(names):.2f}s" '
+                    f'repeatCount="indefinite" path="{path}"/></g>')
+    svg.text(SANS, "The tools I reach for first", x + 40, y2 + h - 36, 15.5, T3)
+    svg.add('</g>')
+
+    # languages carousel
+    x = cw + G
+    svg.add(f'<g class="in"{delay(.5)}>')
+    card(svg, x, y2, cw, h)
+    svg.text(SANS5, "Languages", x + 40, y2 + 64, 17, T2)
+    for i, word in enumerate(["Hallo.", "Hello.", "Olá."]):
+        anim = svg.cycle(7.5, i * 2.5, (i + 1) * 2.5, dist=34)
+        cls = "" if i == 0 else ' class="alt"'
+        svg.add(f'<g{cls}><g style="animation:{anim}">')
+        svg.masked(SANS8, word, x + 40, y2 + 214, 84,
+                   f'<rect x="{x:.1f}" y="{y2 + 120}" width="{cw:.1f}" height="120" fill="url(#metal)"/>', track=-0.035)
+        svg.add('</g></g>')
+    svg.text(SANS6, "German, English, Portuguese", x + 40, y2 + 270, 19, T1)
+    svg.text(SANS, "Spoken every week", x + 40, y2 + 298, 16.5, T2)
+    svg.add('</g>')
+
+    # now
+    x = 2 * (cw + G)
+    svg.add(f'<g class="in"{delay(.6)}>')
+    card(svg, x, y2, cw, h)
+    live_dot(svg, x + 46, y2 + 58)
+    svg.text(SANS5, "Now", x + 60, y2 + 64, 17, T2)
+    svg.text(SANS7, "Distributed systems", x + 40, y2 + 128, 30, T1, track=-0.02)
+    svg.text(SANS, "Relay, module M321", x + 40, y2 + 160, 17.5, T2)
+    svg.add(f'<line x1="{x + 40:.1f}" y1="{y2 + 196}" x2="{x + cw - 40:.1f}" y2="{y2 + 196}" stroke="#fff" stroke-opacity=".08"/>')
+    svg.text(SANS5, "Latest push", x + 40, y2 + 238, 15.5, T2)
+    svg.text(MONO5, latest_repo, x + 40, y2 + 276, 22, T1)
+    svg.text(SANS, latest_when, x + 40, y2 + 306, 16.5, T2)
+    svg.text(SANS, "Updates every morning", x + 40, y2 + h - 30, 14, T3)
+    svg.add('</g>')
+    return svg.save("bento.svg")
+
+
+# ------------------------------------------------------------------- project scenes
+# Every scene draws into a stage of 564 x 464 with its top left corner at (sx, sy).
+
+def scene_relay(svg, sx, sy):
+    T = 4.5
+    beat = T / 3  # three messages per loop
+
+    def node(cx, cy, name, sub, glow_at, period):
+        w, h = 150, 60
+        anim = svg.keyframes(period, [(0, "opacity:0"), (glow_at, "opacity:0"), (glow_at + .12, "opacity:1"),
+                                      (min(glow_at + .9, period), "opacity:0")] + ([(period, "opacity:0")] if glow_at + .9 < period else []))
+        return (f'<rect x="{sx + cx - w / 2 - 4}" y="{sy + cy - h / 2 - 4}" width="{w + 8}" height="{h + 8}" rx="18" '
+                f'fill="none" stroke="{RED}" stroke-width="2" style="animation:{anim}"/>'
+                f'<rect x="{sx + cx - w / 2}" y="{sy + cy - h / 2}" width="{w}" height="{h}" rx="15" fill="{NODE}" '
+                f'stroke="#fff" stroke-opacity=".14"/>'
+                + svg.tstr(MONO5, name, sx + cx, sy + cy - 3, 14.5, "#ECECF0", anchor="middle")
+                + svg.tstr(SANS, sub, sx + cx, sy + cy + 17, 12, T2, anchor="middle"))
+
+    e1 = f"M{sx + 165} {sy + 86} H{sx + 207}"
+    e2 = f"M{sx + 357} {sy + 86} H{sx + 399}"
+    e3 = f"M{sx + 474} {sy + 116} V{sy + 202}"
+    e4 = f"M{sx + 474} {sy + 262} V{sy + 348}"
+    e5 = f"M{sx + 430} {sy + 116} C{sx + 430} {sy + 200} {sx + 190} {sy + 196} {sx + 190} {sy + 270}"
+    for d in (e1, e2, e3, e4, e5):
+        svg.add(f'<path d="{d}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.4" stroke-dasharray="3 5"/>')
+    svg.add(node(90, 86, "client", "POST /messages", 0.02, beat))
+    svg.add(node(282, 86, "chat-service", "Spring Boot", 0.55, beat))
+    svg.add(node(474, 86, "RabbitMQ", "fanout + queue", 1.1, beat))
+    svg.add(node(474, 232, "batch-writer", "500 msgs or 200 ms", 1.75 - beat, beat))
+    svg.add(node(474, 378, "PostgreSQL", "one transaction", 3.3, T))
+    for ax in (130, 190, 250):
+        anim = svg.keyframes(beat, [(0, "opacity:0"), (0.42, "opacity:0"), (0.52, "opacity:1"), (1.2, "opacity:0"), (beat, "opacity:0")])
+        svg.add(f'<circle cx="{sx + ax}" cy="{sy + 300}" r="22" fill="none" stroke="{RED}" stroke-width="2" style="animation:{anim}"/>'
+                f'<circle cx="{sx + ax}" cy="{sy + 300}" r="18" fill="{NODE}" stroke="#fff" stroke-opacity=".16"/>'
+                f'<circle cx="{sx + ax}" cy="{sy + 295}" r="5.5" fill="#fff" fill-opacity=".55"/>'
+                f'<path d="M{sx + ax - 9} {sy + 310} a9 7 0 0 1 18 0" fill="#fff" fill-opacity=".55"/>')
+    svg.text(MONO, "live clients over SSE", sx + 190, sy + 350, 12.5, T2, anchor="middle")
+    for k in range(3):
+        off = k * beat
+        svg.add(mover(e1, T, 0.05, 0.55, off) + mover(e2, T, 0.6, 1.1, off) +
+                mover(e5, T, 1.2, 2.0, off) + mover(e3, T, 1.2, 1.75, off))
+    svg.add(mover(e4, T, 2.7, 3.3, 0, r=6.5))
+
+
+def scene_bidrush(svg, sx, sy):
+    T = 8.0
+    svg.add(f'<rect x="{sx + 20}" y="{sy + 20}" width="524" height="424" rx="18" fill="#120E0F" stroke="#fff" stroke-opacity=".12"/>'
+            f'<line x1="{sx + 20}" y1="{sy + 62}" x2="{sx + 544}" y2="{sy + 62}" stroke="#fff" stroke-opacity=".08"/>')
+    for i in range(3):
+        svg.add(f'<circle cx="{sx + 44 + i * 18}" cy="{sy + 41}" r="5.5" fill="#fff" fill-opacity=".16"/>')
+    svg.add(f'<rect x="{sx + 172}" y="{sy + 29}" width="220" height="24" rx="12" fill="#fff" fill-opacity=".05"/>')
+    svg.text(MONO, "localhost:8080/auctions/42", sx + 282, sy + 45.5, 11.5, T2, anchor="middle")
+
+    lx, ly = sx + 44, sy + 84
+    svg.add(f'<rect x="{lx}" y="{ly}" width="236" height="150" rx="14" fill="url(#stagefill)" stroke="#fff" stroke-opacity=".08"/>'
+            f'<ellipse cx="{lx + 118}" cy="{ly + 150}" rx="120" ry="40" fill="url(#glow)" opacity=".6"/>'
+            f'<rect x="{lx + 68}" y="{ly + 46}" width="100" height="66" rx="10" fill="#2A2223" stroke="#fff" stroke-opacity=".2"/>'
+            f'<rect x="{lx + 80}" y="{ly + 38}" width="26" height="10" rx="3" fill="#2A2223" stroke="#fff" stroke-opacity=".2"/>'
+            f'<circle cx="{lx + 118}" cy="{ly + 79}" r="22" fill="#0B0909" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>'
+            f'<circle cx="{lx + 118}" cy="{ly + 79}" r="11" fill="{RED_DEEP}"/><circle cx="{lx + 113}" cy="{ly + 74}" r="3.5" fill="#fff" fill-opacity=".7"/>')
+    svg.text(SANS6, "Vintage camera", lx, ly + 180, 18, T1)
+    svg.text(SANS, "Lot 42", lx, ly + 202, 13.5, T2)
+    svg.text(SANS5, "Current bid", lx, ly + 244, 13.5, T2)
+    for i, price in enumerate(["CHF 1'240", "CHF 1'265", "CHF 1'290", "CHF 1'310"]):
+        anim = svg.cycle(T, i * 2, (i + 1) * 2, dist=18)
+        cls = ' class="alt"' if i < 3 else ""
+        svg.add(f'<g{cls}><g style="animation:{anim}">' + svg.tstr(SANS7, price, lx, ly + 290, 38, T1, track=-0.02) + '</g></g>')
+    live_dot(svg, lx + 5, ly + 320, 3.5)
+    svg.text(SANS5, "Live, ends in 2 min", lx + 16, ly + 325, 13.5, RED_SOFT)
+
+    bx, by = sx + 312, sy + 84
+    svg.text(SANS5, "Bids", bx, by + 14, 14, T2)
+    row_h, top = 54, by + 30
+    bids = [("mia", "1'310"), ("leo", "1'290"), ("sam", "1'265"), ("ana", "1'240"),
+            ("leo", "1'215"), ("mia", "1'190"), ("joe", "1'160")]
+    clip = svg.uid("clip")
+    svg.defs.append(f'<clipPath id="{clip}"><rect x="{bx - 6}" y="{top}" width="226" height="{row_h * 4}"/></clipPath>')
+    flash = svg.keyframes(2.0, [(0, "fill-opacity:.1"), (0.65, "fill-opacity:.1"), (0.85, "fill-opacity:.28"), (1.8, "fill-opacity:.1"), (2.0, "fill-opacity:.1")])
+    svg.add(f'<rect x="{bx - 6}" y="{top + 3}" width="226" height="{row_h - 6}" rx="12" fill="{RED}" fill-opacity=".1" '
+            f'stroke="{RED}" stroke-opacity=".35" style="animation:{flash}"/>')
+    rows = []
+    for i, (name, amount) in enumerate(bids):
+        ry = top + i * row_h
+        rows.append(f'<circle cx="{bx + 18}" cy="{ry + row_h / 2}" r="14" fill="#241C1D"/>'
+                    + svg.tstr(SANS6, name[0].upper(), bx + 18, ry + row_h / 2 + 5, 13, T1, anchor="middle")
+                    + svg.tstr(SANS5, name, bx + 42, ry + row_h / 2 + 5, 14.5, T1)
+                    + svg.tstr(MONO5, amount, bx + 206, ry + row_h / 2 + 5, 14, T1, anchor="end"))
+    anim = svg.keyframes(T, [(0, f"transform:translateY(-{3 * row_h}px);opacity:0"), (0.4, f"transform:translateY(-{3 * row_h}px);opacity:1"),
+                             (2, f"transform:translateY(-{3 * row_h}px);opacity:1"), (2.7, f"transform:translateY(-{2 * row_h}px);opacity:1"),
+                             (4, f"transform:translateY(-{2 * row_h}px);opacity:1"), (4.7, f"transform:translateY(-{row_h}px);opacity:1"),
+                             (6, f"transform:translateY(-{row_h}px);opacity:1"), (6.7, "transform:translateY(0);opacity:1"),
+                             (7.7, "transform:translateY(0);opacity:1"), (8, "transform:translateY(0);opacity:0")])
+    svg.add(f'<g clip-path="url(#{clip})"><g style="animation:{anim}">{"".join(rows)}</g></g>')
+    svg.add(f'<line x1="{bx}" y1="{top + row_h * 4 + 18}" x2="{bx + 214}" y2="{top + row_h * 4 + 18}" stroke="#fff" stroke-opacity=".08"/>')
+    svg.text(MONO, "@Version 7", bx, top + row_h * 4 + 46, 12.5, T2)
+    svg.text(SANS, "0 lost updates", bx + 214, top + row_h * 4 + 46, 12.5, RED_SOFT, anchor="end")
+
+
+def scene_vibecheck(svg, sx, sy):
+    px, py, pw, ph = sx + 44, sy + 14, 216, 436
+    svg.add(f'<ellipse cx="{px + pw / 2}" cy="{py + ph - 20}" rx="190" ry="60" fill="url(#glow)" opacity=".7"/>'
+            f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="42" fill="#0A0808" stroke="#4A3D3F" stroke-width="2.5"/>'
+            f'<rect x="{px + 8}" y="{py + 8}" width="{pw - 16}" height="{ph - 16}" rx="34" fill="#120E0F"/>'
+            f'<rect x="{px + pw / 2 - 34}" y="{py + 18}" width="68" height="20" rx="10" fill="#000"/>')
+    x0, y0 = px + 20, py + 50
+    svg.text(SANS7, "VibeCheck", x0, y0 + 20, 16, T1)
+    svg.add(f'<circle cx="{x0 + 12}" cy="{y0 + 50}" r="12" fill="#3A2B2D"/>')
+    svg.text(SANS6, "lena", x0 + 32, y0 + 47, 12.5, T1)
+    svg.text(SANS, "Lake Zurich", x0 + 32, y0 + 62, 11, T2)
+    clip = svg.uid("clip")
+    phx, phy, phw, phh = x0, y0 + 76, 176, 170
+    svg.defs.append(f'<clipPath id="{clip}"><rect x="{phx}" y="{phy}" width="{phw}" height="{phh}" rx="14"/></clipPath>'
+                    '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B0C14"/>'
+                    '<stop offset=".6" stop-color="#8E2234"/><stop offset="1" stop-color="#E06A6F"/></linearGradient>')
+    svg.css.append(f".kb{{transform-box:fill-box;transform-origin:center;animation:kb 9s {EASE_IO} infinite alternate}}"
+                   "@keyframes kb{to{transform:scale(1.12) translateX(-6px)}}")
+    svg.add(f'<g clip-path="url(#{clip})"><g class="kb">'
+            f'<rect x="{phx}" y="{phy}" width="{phw}" height="{phh}" fill="url(#sky)"/>'
+            f'<circle cx="{phx + 118}" cy="{phy + 96}" r="26" fill="#FFC9B8" fill-opacity=".9"/>'
+            f'<path d="M{phx} {phy + 130} Q{phx + 50} {phy + 92} {phx + 98} {phy + 122} T{phx + phw} {phy + 112} V{phy + phh} H{phx}z" fill="#1A080D"/>'
+            f'<rect x="{phx}" y="{phy + 140}" width="{phw}" height="30" fill="#3A1019" fill-opacity=".8"/>'
+            f'<path d="M{phx + 30} {phy + 150} h60 M{phx + 104} {phy + 158} h46" stroke="#FFC9B8" stroke-opacity=".35" stroke-width="2"/>'
+            '</g></g>')
+    my = phy + phh + 14
+    for i, mood in enumerate(["Calm", "Happy", "Focused"]):
+        anim = svg.cycle(9, i * 3, (i + 1) * 3, dist=10)
+        cls = "" if i == 0 else ' class="alt"'
+        tw = SANS6.width(mood, 12.5)
+        svg.add(f'<g{cls}><g style="animation:{anim}"><rect x="{x0}" y="{my}" width="{tw + 26:.1f}" height="26" rx="13" '
+                f'fill="{RED}" fill-opacity=".18" stroke="{RED}" stroke-opacity=".5"/>'
+                + svg.tstr(SANS6, mood, x0 + 13, my + 17.5, 12.5, "#FFD2D8") + '</g></g>')
+    svg.css.append(f".heart{{transform-box:fill-box;transform-origin:center;animation:heart 4s {EASE} 1s infinite}}"
+                   "@keyframes heart{0%,100%{transform:scale(1)}8%{transform:scale(1.35)}16%{transform:scale(1)}}")
+    hx, hy = x0 + 128, my + 13
+    svg.add(f'<path class="heart" d="M{hx} {hy + 6} l-7 -7 a4.5 4.5 0 0 1 7 -5.5 a4.5 4.5 0 0 1 7 5.5z" fill="{RED}"/>')
+    for i, n in enumerate(["23", "24"]):
+        anim = svg.keyframes(4, [(0, f"opacity:{1 - i}"), (1.05, f"opacity:{1 - i}"), (1.3, f"opacity:{i}"),
+                                 (3.7, f"opacity:{i}"), (4, f"opacity:{1 - i}")])
+        cls = ' class="alt"' if i == 0 else ""
+        svg.add(f'<g{cls} style="animation:{anim}">' + svg.tstr(SANS6, n, hx + 12, hy + 4, 12.5, T1) + '</g>')
+    ny = my + 40
+    svg.add(f'<rect x="{x0}" y="{ny}" width="176" height="52" rx="12" fill="#fff" fill-opacity=".05"/>'
+            f'<rect x="{x0 + 8}" y="{ny + 8}" width="36" height="36" rx="8" fill="{RED_DEEP}"/>')
+    svg.text(SANS, "Now playing, Jamendo", x0 + 52, ny + 22, 10.5, T2)
+    svg.text(SANS6, "Lo-fi by the lake", x0 + 52, ny + 39, 12, T1)
+    for i, dur in enumerate([.9, 1.2, .75, 1.05]):
+        svg.css.append(f".eq{i}{{transform-box:fill-box;transform-origin:center bottom;animation:eq{i} {dur}s {EASE_IO} infinite alternate}}"
+                       f"@keyframes eq{i}{{from{{transform:scaleY(.25)}}}}")
+        svg.add(f'<rect class="eq{i}" x="{x0 + 18 + i * 5}" y="{ny + 18}" width="3" height="18" rx="1.5" fill="#fff"/>')
+
+    T = 10
+    notes = [("Comment from noah", "so calm here"), ("Push notification", "mia liked your vibe"),
+             ("New follower", "leo started following you")]
+    for i, (title, body) in enumerate(notes):
+        t0 = 0.6 + i * 1.6
+        anim = svg.keyframes(T, [(0, "opacity:0;transform:translateX(40px)"), (t0, "opacity:0;transform:translateX(40px)"),
+                                 (t0 + .9, "opacity:1;transform:translateX(0)"), (9.0, "opacity:1;transform:translateX(0)"),
+                                 (9.7, "opacity:0;transform:translateX(0)"), (T, "opacity:0;transform:translateX(40px)")])
+        nx, ny2 = sx + 290, sy + 100 + i * 92
+        svg.add(f'<g style="animation:{anim}"><rect x="{nx}" y="{ny2}" width="250" height="74" rx="18" fill="#1A1415" '
+                f'stroke="#fff" stroke-opacity=".12"/><rect x="{nx + 14}" y="{ny2 + 17}" width="40" height="40" rx="11" fill="{RED_DEEP}"/>'
+                + check(nx + 34, ny2 + 37, .9) + svg.tstr(SANS6, title, nx + 66, ny2 + 33, 13.5, T1)
+                + svg.tstr(SANS, body, nx + 66, ny2 + 53, 13, T2) + '</g>')
+
+
+def scene_service(svg, sx, sy):
+    T = 11.0
+    steps = ["Capture", "Schedule", "Report", "Bill", "Print"]
+    xs = [sx + 62 + i * 110 for i in range(5)]
+    ty = sy + 80
+    times = [0.4, 2.2, 4.0, 5.8, 7.6]
+    svg.add(f'<line x1="{xs[0]}" y1="{ty}" x2="{xs[-1]}" y2="{ty}" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>')
+    stops = [(0, "transform:scaleX(0);opacity:1")]
+    for i, t in enumerate(times):
+        stops.append((t + .7, f"transform:scaleX({i / 4:.3f});opacity:1"))
+    stops += [(10.3, "transform:scaleX(1);opacity:1"), (10.9, "transform:scaleX(1);opacity:0"), (T, "transform:scaleX(0);opacity:0")]
+    anim = svg.keyframes(T, stops, EASE_IO)
+    svg.add(f'<line class="fb" style="animation:{anim};transform-origin:left center" x1="{xs[0]}" y1="{ty}" x2="{xs[-1]}" y2="{ty}" '
+            f'stroke="{RED}" stroke-width="3" stroke-linecap="round"/>')
+    for x, t, name in zip(xs, times, steps):
+        svg.add(f'<circle cx="{x}" cy="{ty}" r="19" fill="#151011" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>')
+        anim = svg.keyframes(T, [(0, "opacity:0;transform:scale(.4)"), (t + .4, "opacity:0;transform:scale(.4)"),
+                                 (t + 1.0, "opacity:1;transform:scale(1)"), (10.3, "opacity:1;transform:scale(1)"),
+                                 (10.9, "opacity:0;transform:scale(1)"), (T, "opacity:0;transform:scale(.4)")])
+        svg.add(f'<g class="fb" style="animation:{anim}"><circle cx="{x}" cy="{ty}" r="19" fill="{RED}"/>{check(x - 1, ty + 1, 1)}</g>')
+        svg.text(SANS5, name, x, ty + 46, 13.5, T2, anchor="middle")
+
+    cx, cy, cw, ch = sx + 30, sy + 168, 504, 270
+    svg.add(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="20" fill="#141011" stroke="#fff" stroke-opacity=".12"/>')
+    svg.text(SANS7, "Order 2041", cx + 26, cy + 42, 19, T1)
+    svg.text(SANS, "Muster AG, cleaning, 120 m²", cx + 26, cy + 64, 13.5, T2)
+    statuses = ["New", "Scheduled", "In progress", "Invoiced", "Ready to sign"]
+    for i, status in enumerate(statuses):
+        start = times[i] + .4
+        if i < 4:
+            anim = svg.cycle(T, start, times[i + 1] + .4, dist=8)
+        else:
+            anim = svg.keyframes(T, [(0, "opacity:0"), (start, "opacity:0"), (start + .6, "opacity:1"),
+                                     (10.3, "opacity:1"), (10.9, "opacity:0"), (T, "opacity:0")])
+        cls = ' class="alt"' if i < 4 else ""
+        tw = SANS6.width(status, 12.5)
+        svg.add(f'<g{cls}><g style="animation:{anim}"><rect x="{cx + cw - 52 - tw:.1f}" y="{cy + 24}" width="{tw + 26:.1f}" height="28" rx="14" '
+                f'fill="{RED}" fill-opacity=".15" stroke="{RED}" stroke-opacity=".45"/>'
+                + svg.tstr(SANS6, status, cx + cw - 39 - tw, cy + 42.5, 12.5, "#FFD2D8") + '</g></g>')
+    fields = [("Phone", "+41 format checked"), ("Slot", "18 Dec, 08:00, no conflict"),
+              ("Report", "3.5 h, windows and floors"), ("Total", "CHF 420.00")]
+    for i, (k, v) in enumerate(fields):
+        fy = cy + 104 + i * 36
+        t = times[i] + .6
+        anim = svg.keyframes(T, [(0, "opacity:0;transform:translateX(-12px)"), (t, "opacity:0;transform:translateX(-12px)"),
+                                 (t + .7, "opacity:1;transform:translateX(0)"), (10.3, "opacity:1;transform:translateX(0)"),
+                                 (10.9, "opacity:0;transform:translateX(0)"), (T, "opacity:0;transform:translateX(-12px)")])
+        face, size = (SANS7, 16) if k == "Total" else (SANS5, 14.5)
+        svg.add(f'<g style="animation:{anim}">' + svg.tstr(SANS5, k, cx + 26, fy, 14, T2)
+                + svg.tstr(face, v, cx + 100, fy, size, T1) + '</g>')
+    ax, ay = cx + cw - 122, cy + 88
+    t = times[4] + .3
+    anim = svg.keyframes(T, [(0, "opacity:0;transform:translateY(30px)"), (t, "opacity:0;transform:translateY(30px)"),
+                             (t + .9, "opacity:1;transform:translateY(0)"), (10.3, "opacity:1;transform:translateY(0)"),
+                             (10.9, "opacity:0;transform:translateY(0)"), (T, "opacity:0;transform:translateY(30px)")])
+    lines = "".join(f'<rect x="{ax + 12}" y="{ay + 22 + j * 12}" width="{[60, 72, 50, 66, 40][j]}" height="4" rx="2" fill="#000" fill-opacity=".18"/>'
+                    for j in range(5))
+    sig = svg.keyframes(T, [(0, "stroke-dashoffset:120"), (t + 1.0, "stroke-dashoffset:120"),
+                            (t + 2.0, "stroke-dashoffset:0"), (10.9, "stroke-dashoffset:0"), (T, "stroke-dashoffset:120")], EASE_IO)
+    svg.add(f'<g style="animation:{anim}"><rect x="{ax}" y="{ay}" width="96" height="136" rx="6" fill="#F2EEEE"/>{lines}'
+            f'<path d="M{ax + 14} {ay + 116} c8 -14 14 4 20 -6 s10 -10 14 2 s12 -8 20 0" fill="none" stroke="{RED_DEEP}" '
+            f'stroke-width="2" stroke-linecap="round" stroke-dasharray="120" style="animation:{sig}"/></g>')
+
+
+def scene_island(svg, sx, sy):
+    T = 16.0
+    svg.add(f'<rect x="{sx + 20}" y="{sy + 20}" width="524" height="424" rx="18" fill="#0C0A0A" stroke="#fff" stroke-opacity=".12"/>'
+            f'<line x1="{sx + 20}" y1="{sy + 58}" x2="{sx + 544}" y2="{sy + 58}" stroke="#fff" stroke-opacity=".08"/>')
+    for i in range(3):
+        svg.add(f'<circle cx="{sx + 44 + i * 18}" cy="{sy + 39}" r="5.5" fill="#fff" fill-opacity=".16"/>')
+    svg.text(MONO, "lost-on-the-island, java", sx + 282, sy + 43.5, 11.5, T3, anchor="middle")
+    term = svg.uid("clip")
+    svg.defs.append(f'<clipPath id="{term}"><rect x="{sx + 24}" y="{sy + 60}" width="516" height="380"/></clipPath>')
+    lines = [
+        ("$ ", "java -jar lost-on-the-island.jar", True),
+        ("", "You are floating in the sea after the storm.", False),
+        ("", "Sharks swim nearby!", False),
+        ("> ", "go north", True),
+        ("", "A calm beach with white sand.", False),
+        ("> ", "take fruit", True),
+        ("", "You picked up: fruit", False),
+        ("> ", "go north", True),
+        ("", "A dense and dark jungle.", False),
+        ("> ", "go west", True),
+        ("", "A dark and scary cave...", False),
+    ]
+    x, y, lead, size = sx + 44, sy + 92, 27, 14
+    cw = MONO.width("a", size)
+    t = 0.6
+    moves = []
+    svg.add(f'<g clip-path="url(#{term})">')
+    for i, (prompt, body, typed) in enumerate(lines):
+        ly = y + i * lead
+        if typed:
+            dur = len(body) * 0.06
+            show = t
+            anim = svg.keyframes(T, [(0, "opacity:0"), (show, "opacity:0"), (show + .05, "opacity:1"),
+                                     (15.2, "opacity:1"), (15.7, "opacity:0"), (T, "opacity:0")])
+            cover_w = len(body) * cw + 4
+            done = show + .3 + dur
+            cover = svg.keyframes(T, [(0, "transform:translateX(0);opacity:1"), (show + .3, "transform:translateX(0);opacity:1"),
+                                      (done, f"transform:translateX({cover_w:.1f}px);opacity:1"),
+                                      (done + .02, f"transform:translateX({cover_w:.1f}px);opacity:0"),
+                                      (T, f"transform:translateX({cover_w:.1f}px);opacity:0")], f"steps({len(body)})")
+            pc = RED_SOFT if prompt.startswith(">") else T3
+            svg.add(f'<g style="animation:{anim}">' + svg.tstr(MONO5, prompt, x, ly, size, pc)
+                    + svg.tstr(MONO5, body, x + len(prompt) * cw, ly, size, T1)
+                    + f'<rect x="{x + len(prompt) * cw - 1:.1f}" y="{ly - 16}" width="{cover_w + 2:.1f}" height="22" fill="#0C0A0A" '
+                      f'style="animation:{cover}"/></g>')
+            t = done + .45
+            if body.startswith("go"):
+                moves.append(t)
+        else:
+            anim = svg.keyframes(T, [(0, "opacity:0"), (t, "opacity:0"), (t + .25, "opacity:1"),
+                                     (15.2, "opacity:1"), (15.7, "opacity:0"), (T, "opacity:0")])
+            color = RED_SOFT if "Sharks" in body else T2
+            svg.add(f'<g style="animation:{anim}">' + svg.tstr(MONO, prompt + body, x, ly, size, color) + '</g>')
+            t += .35
+            if i in (2, 4, 6, 8):
+                t += .5
+    svg.add('</g>')
+    cy = y + len(lines) * lead
+    blink = svg.keyframes(1.0, [(0, "opacity:1"), (.5, "opacity:0"), (1.0, "opacity:1")], "steps(1)")
+    svg.add(svg.tstr(MONO5, ">", x, cy, size, RED_SOFT)
+            + f'<rect x="{x + 2 * cw:.1f}" y="{cy - 14}" width="{cw:.1f}" height="18" fill="{T1}" style="animation:{blink}"/>')
+
+    mx, my, mw, mh = sx + 362, sy + 300, 168, 128
+    svg.add(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" rx="16" fill="#151011" stroke="#fff" stroke-opacity=".14"/>')
+    svg.text(SANS5, "Map", mx + 14, my + 22, 11.5, T2)
+    rooms = {"Sea": (84, 108), "Beach": (84, 80), "Jungle": (84, 52), "Cave": (34, 52), "Mountain": (134, 80)}
+    for a, b in [("Sea", "Beach"), ("Beach", "Jungle"), ("Jungle", "Cave"), ("Beach", "Mountain")]:
+        (ax, ay), (bx, by) = rooms[a], rooms[b]
+        svg.add(f'<line x1="{mx + ax}" y1="{my + ay}" x2="{mx + bx}" y2="{my + by}" stroke="#fff" stroke-opacity=".2"/>')
+    for name, (rx, ry) in rooms.items():
+        svg.add(f'<circle cx="{mx + rx}" cy="{my + ry}" r="5" fill="#2E2526" stroke="#fff" stroke-opacity=".3"/>')
+        left = name == "Cave"
+        svg.text(SANS, name, mx + rx + (-9 if left else 9), my + ry + 4, 10, T3, anchor="end" if left else "start")
+    route = [rooms["Sea"], rooms["Beach"], rooms["Jungle"], rooms["Cave"]]
+    stops = [(0, f"transform:translate({route[0][0]}px,{route[0][1]}px)")]
+    for (rx, ry), mt in zip(route[1:], moves):
+        stops += [(mt - .5, stops[-1][1]), (mt, f"transform:translate({rx}px,{ry}px)")]
+    stops += [(15.7, stops[-1][1]), (T, f"transform:translate({route[0][0]}px,{route[0][1]}px)")]
+    anim = svg.keyframes(T, stops, EASE_IO)
+    svg.add(f'<g transform="translate({mx} {my})"><g style="animation:{anim}"><circle r="11" fill="{RED}" opacity=".3"/>'
+            f'<circle r="5.5" fill="{RED}"/></g></g>')
+
+
+SCENES = {"relay": scene_relay, "bidrush": scene_bidrush, "vibecheck": scene_vibecheck,
+          "service-auftrag": scene_service, "lost-on-the-island": scene_island}
+
+
+def project(p, index):
+    W, H = 1200, 560
+    svg = Svg(W, H, f'{p["title"]}. {p["tagline"]} {p["text"]} Built with {", ".join(p["stack"])}.')
+    card(svg, 0, 0, W, H, 34)
+    visual_right = index % 2 == 0
+    sx, sy = (600 if visual_right else 36), 48
+    tx = 64 if visual_right else 668
+
+    svg.add(f'<g class="in"{delay(.35)}>')
+    svg.add(f'<rect x="{sx}" y="{sy}" width="564" height="464" rx="24" fill="url(#stagefill)" stroke="#fff" stroke-opacity=".08"/>'
+            f'<rect x="{sx}" y="{sy}" width="564" height="464" rx="24" fill="url(#dots)"/>')
+    svg.css.append(f".br{{animation:br 7s {EASE_IO} infinite alternate}}@keyframes br{{from{{opacity:.35}}}}")
+    svg.add(f'<ellipse class="br" cx="{sx + 282}" cy="{sy + 300}" rx="300" ry="190" fill="url(#glow)" opacity=".55"/>')
+    SCENES[p["slug"]](svg, sx, sy)
+    svg.add('</g>')
+
+    svg.add(f'<g class="in"{delay(.1)}>')
+    x = tx
+    for tag in p["tags"]:
+        x += pill(svg, x, 72, tag, dot=(tag == "In progress"), size=13.5, h=32) + 10
+    size = 62
+    width = SANS7.width(p["title"], size, -0.03)
+    if width > 468:
+        size = size * 468 / width
+    svg.text(SANS7, p["title"], tx, 172, size, T1, track=-0.03)
+    svg.add('</g>')
+    svg.add(f'<g class="in"{delay(.22)}>')
+    svg.masked(SANS6, p["tagline"], tx, 214, 23, f'<rect x="{tx}" y="190" width="480" height="34" fill="url(#h2grad)"/>', track=-0.01)
+    svg.para(SANS, p["text"], tx, 262, 17.5, T2, 466, 27.5)
+    svg.add('</g>')
+    svg.add(f'<g class="in"{delay(.34)}>')
+    x, y = tx, 404
+    for item in p["stack"]:
+        w = MONO.width(item, 12.5) + 24
+        if x + w > tx + 470:
+            x, y = tx, y + 38
+        svg.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="28" rx="8" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>')
+        svg.text(MONO, item, x + 12, y + 18.5, 12.5, "#D2D2D7")
+        x += w + 8
+    svg.text(SANS5, p["url"], tx, 512, 14.5, RED_SOFT)
+    svg.add('</g>')
+    return svg.save(f'project-{p["slug"]}.svg')
+
+
+# ------------------------------------------------------------------- toolkit
+def toolkit():
+    W, H = 1200, 600
+    label = "Toolkit. " + ". ".join(f'{k}: {", ".join(n for n, _ in v)}' for k, v in TOOLKIT) + "."
     svg = Svg(W, H, label)
-    plate(svg, H, C["plate"])
-    grain(svg, H)
-    svg.group("fade", 0.2)
-    svg.text(TITLE, "Materials and methods", L, 128, 58, C["ink"])
-    svg.text(SANS, "What I work with", R, 128, 17, C["meta"], anchor="end")
-    svg.end()
-    svg.hline(L, R, 172, 0.4)
-    cw = (R - L) / 5
-    for i, (k, items) in enumerate(MATERIALS):
-        x = L + i * cw
-        svg.group("fade", 0.8 + i * 0.12)
-        svg.text(SANS_M, k, x, 214, 14.5, C["meta"])
-        for j, item in enumerate(items):
-            svg.text(SANS, item, x, 254 + j * 31, 18.5, C["body"])
-        svg.end()
-    svg.group("fade", 1.6)
-    svg.text(SANS, "Set in Newsreader and Schibsted Grotesk. Rebuilt every day by a GitHub Action.",
-             L, H - 52, 14, C["meta"])
-    svg.end()
-    svg.save("materials.svg")
+    card(svg, 0, 0, W, H, 34)
+    svg.add('<ellipse cx="1100" cy="40" rx="360" ry="200" fill="url(#glow)" opacity=".3"/>')
+    svg.add(f'<g class="in"{delay(.1)}>')
+    svg.text(SANS7, "Toolkit", 64, 112, 52, T1, track=-0.03)
+    svg.text(SANS, "What I reach for, and the modules where I used it.", 64, 150, 19, T2)
+    svg.add('</g>')
+    cw = (W - 128) / 5
+    for i, (group, items) in enumerate(TOOLKIT):
+        x = 64 + i * cw
+        svg.add(f'<g class="in"{delay(.25 + i * .1)}>')
+        svg.add(f'<line x1="{x:.1f}" y1="196" x2="{x + cw - 28:.1f}" y2="196" stroke="#fff" stroke-opacity=".1"/>')
+        svg.text(SANS5, group, x, 230, 15, T2)
+        for j, (name, where) in enumerate(items):
+            yy = 272 + j * 46
+            svg.text(SANS6, name, x, yy, 17.5, T1)
+            if where:
+                svg.text(MONO, where, x, yy + 18, 11.5, RED_SOFT)
+        svg.add('</g>')
+    svg.add(f'<line x1="64" y1="{H - 74}" x2="{W - 64}" y2="{H - 74}" stroke="#fff" stroke-opacity=".08"/>')
+    svg.text(SANS, "Images drawn as SVG, rebuilt every morning by a GitHub Action.", 64, H - 38, 14.5, T3)
+    svg.text(SANS, "github.com/SarinhaCoxinhaBR", W - 64, H - 38, 14.5, T3, anchor="end")
+    return svg.save("toolkit.svg")
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    header(latest_push())
-    for i, w in enumerate(WORKS):
-        work(w, i)
-    materials()
-    print("Built", len(os.listdir(OUT)), "images")
+    for old in os.listdir(OUT):
+        os.remove(os.path.join(OUT, old))
+    repo, when = latest_push()
+    sizes = {"hero.svg": hero(), "bento.svg": bento(repo, when)}
+    for i, p in enumerate(PROJECTS):
+        sizes[f'project-{p["slug"]}.svg'] = project(p, i)
+    sizes["toolkit.svg"] = toolkit()
+    for name, size in sizes.items():
+        print(f"{name:34} {size / 1024:6.1f} KB")
