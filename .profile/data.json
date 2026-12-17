@@ -2,12 +2,15 @@
  "repos": {
   "SarinhaCoxinhaBR/it3b-m321": {
    "languages": {
-    "Java": 192934,
-    "Shell": 33790,
-    "Dockerfile": 2073
+    "Java": 199226,
+    "Shell": 42519,
+    "TypeScript": 40578,
+    "CSS": 3999,
+    "Dockerfile": 3074,
+    "HTML": 373
    },
-   "sha": "e8dfb77",
-   "date": "2026-12-04"
+   "sha": "e45078a",
+   "date": "2026-12-16"
   },
   "StephanieHartmann/Cleaning_Service": {
    "languages": {
@@ -1520,6 +1523,10 @@
   ],
   [
    "2026-12-16",
+   0
+  ],
+  [
+   "2026-12-17",
    0
   ]
  ],
